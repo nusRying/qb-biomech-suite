@@ -14,14 +14,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Set working directory
 WORKDIR /app
 
-# Copy requirements or pyproject.toml
-COPY pyproject.toml .
-RUN pip install --no-cache-dir .
+# Copy requirements
+COPY requirements.txt ./
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code
-COPY qb_biomech ./qb_biomech
-COPY main.py .
-COPY worker.py .
+# Copy source code and install package
+COPY . .
+RUN pip install -e .
 
 # Expose port for FastAPI
 EXPOSE 8000
