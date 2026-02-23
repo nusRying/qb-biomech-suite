@@ -1,0 +1,55 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+venv
+build
+develop-eggs
+dist
+downloads
+eggs
+.eggs
+lib
+lib64
+parts
+sdist
+var
+wheels
+*.egg-info
+.installed.cfg
+*.egg
+.pytest_cache
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.ipynb_checkpoints
+reports
+uploads
+
+# Node
+node_modules
+.next
+out
+.expo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Project specific
+mobile/node_modules
+mobile/.expo
+dashboard/node_modules
+dashboard/.next
+qb_biomech.egg-info
+final_output
+elite_demo_output
+test_results_phase8

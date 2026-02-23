@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy source code and install package
 COPY . .
-RUN pip install -e .
+RUN pip install --no-cache-dir .
 
 # Expose port for FastAPI
 EXPOSE 8000
