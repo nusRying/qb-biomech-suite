@@ -1,0 +1,19 @@
+{
+  "name": "throwsense-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "13.4.19",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "lucide-react": "^0.279.0",
+    "recharts": "^2.8.0",
+    "framer-motion": "^10.16.4"
+  }
+}

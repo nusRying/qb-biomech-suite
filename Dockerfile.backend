@@ -1,0 +1,30 @@
+# Base image with Python 3.10 (Bullseye for stability)
+FROM python:3.10-slim-bullseye
+
+# Install system dependencies for OpenCV and MediaPipe
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    ffmpeg \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements or pyproject.toml
+COPY pyproject.toml .
+RUN pip install --no-cache-dir .
+
+# Copy source code
+COPY qb_biomech ./qb_biomech
+COPY main.py .
+COPY worker.py .
+
+# Expose port for FastAPI
+EXPOSE 8000
+
+# Default command (overridden by docker-compose for worker)
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

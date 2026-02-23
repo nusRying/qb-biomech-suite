@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://user:pass@db:5432/qb_biomech
+    depends_on:
+      - redis
+      - db
+    networks:
+      - biomech-net
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: celery -A worker.celery_app worker --loglevel=info
+    volumes:
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://user:pass@db:5432/qb_biomech
+    depends_on:
+      - redis
+      - db
+    networks:
+      - biomech-net
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - api
+    networks:
+      - biomech-net
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - biomech-net
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=qb_biomech
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - biomech-net
+
+networks:
+  biomech-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
