@@ -60,3 +60,7 @@ mobile/.expo/
 dashboard/node_modules/
 dashboard/.next/
 qb_biomech.egg-info/
+final_output/
+elite_demo_output/
+test_results_phase8/
+debug_frame.jpg

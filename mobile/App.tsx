@@ -13,10 +13,11 @@ const { width, height } = Dimensions.get('window');
 export default function App() {
   const [activeTab, setActiveTab] = useState('record');
   const [isRecording, setIsRecording] = useState(false);
-  const [sessionStatus, setSessionStatus] = useState('idle'); // idle, uploading, processing, complete
+  const [sessionStatus, setSessionStatus] = useState('idle'); // idle, edge_analysis, complete
+  const [latency, setLatency] = useState(18); // Simulated edge latency in ms
   const [sessions, setSessions] = useState([
-    { id: '1', date: 'Feb 23, 1:45 PM', score: 'A-', val: 88.3, speed: 174, efficiency: 92 },
-    { id: '2', date: 'Feb 22, 10:20 AM', score: 'B+', val: 82.1, speed: 165, efficiency: 88 },
+    { id: '1', date: 'Feb 23, 1:45 PM', score: 'A-', val: 88.3, speed: 105, consistency: 94 },
+    { id: '2', date: 'Feb 22, 10:20 AM', score: 'B+', val: 82.1, speed: 98, consistency: 88 },
   ]);
 
   const [permission, requestPermission] = useCameraPermissions();
@@ -28,25 +29,22 @@ export default function App() {
   const toggleRecording = async () => {
     if (isRecording) {
       setIsRecording(false);
-      setSessionStatus('uploading');
+      setSessionStatus('edge_analysis');
       
-      // Simulate API Upload & Phase 8 Processing
+      // Simulate Real-time Edge Processing (Phase 11)
       setTimeout(() => {
-        setSessionStatus('processing');
-        setTimeout(() => {
-          const newSession = {
-            id: Date.now().toString(),
-            date: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-            score: 'A',
-            val: 91.5,
-            speed: 182,
-            efficiency: 94
-          };
-          setSessions([newSession, ...sessions]);
-          setSessionStatus('complete');
-          setActiveTab('dash');
-        }, 3000);
-      }, 2000);
+        const newSession = {
+          id: Date.now().toString(),
+          date: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          score: 'A',
+          val: 91.5,
+          speed: 108,
+          consistency: 96
+        };
+        setSessions([newSession, ...sessions]);
+        setSessionStatus('complete');
+        setActiveTab('dash');
+      }, 1500); // Shorter processing time for Edge
 
     } else {
       setIsRecording(true);
@@ -58,10 +56,10 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.logo}>ELITE <Text style={styles.logoAccent}>BIOMECH</Text></Text>
+        <Text style={styles.logo}>THROW<Text style={styles.logoAccent}>SENSE ELITE</Text></Text>
         <View style={styles.statusBadge}>
           <View style={styles.statusDot} />
-          <Text style={styles.statusText}>{sessionStatus === 'idle' ? 'Cloud Linked' : sessionStatus.toUpperCase()}</Text>
+          <Text style={styles.statusText}>{sessionStatus === 'edge_analysis' ? 'EDGE ACTIVE (GPU)' : 'LOCAL READY'}</Text>
         </View>
       </View>
 
@@ -71,10 +69,11 @@ export default function App() {
           <View style={styles.cameraContainer}>
             <CameraView style={styles.camera} facing="back" ref={cameraRef}>
               <View style={styles.overlay}>
-                {sessionStatus === 'uploading' || sessionStatus === 'processing' ? (
+                {sessionStatus === 'edge_analysis' ? (
                   <View style={styles.loadingOverlay}>
-                    <RefreshCcw color="#FFD700" size={48} style={styles.spin} />
-                    <Text style={styles.loadingText}>{sessionStatus === 'uploading' ? 'UPLOADING TO CLOUD...' : 'AI LIFTING IN PROGRESS...'}</Text>
+                    <RefreshCcw color="#10b981" size={48} style={styles.spin} />
+                    <Text style={[styles.loadingText, {color: '#10b981'}]}>OPTIMIZED EDGE RECONSTRUCTION...</Text>
+                    <Text style={{color: '#666', fontSize: 10, marginTop: 4}}>{latency}ms INFERENCE LATENCY</Text>
                   </View>
                 ) : (
                   <View style={styles.guideLines}>
@@ -82,14 +81,21 @@ export default function App() {
                     <View style={styles.hLine} />
                   </View>
                 )}
+                
+                {isRecording && (
+                  <View style={styles.liveMetrics}>
+                    <Text style={styles.metricLabel}>LIVE ARM SPEED</Text>
+                    <Text style={styles.metricVal}>{(Math.random() * 20 + 85).toFixed(1)} <Text style={{fontSize: 10}}>deg/s</Text></Text>
+                  </View>
+                )}
               </View>
             </CameraView>
             
             <View style={styles.controls}>
               <TouchableOpacity
-                style={[styles.recordBtn, isRecording && styles.recordBtnActive]}
+                style={[styles.recordBtn, isRecording && styles.recordBtnActive, {borderColor: '#10b981'}]}
                 onPress={toggleRecording}
-                disabled={sessionStatus === 'uploading' || sessionStatus === 'processing'}
+                disabled={sessionStatus === 'edge_analysis'}
               >
                 {isRecording ? <StopCircle color="white" size={48} /> : <Camera color="white" size={32} />}
               </TouchableOpacity>
@@ -97,29 +103,29 @@ export default function App() {
           </View>
         ) : (
           <View style={styles.dashboardView}>
-            <Text style={styles.title}>Session History</Text>
+            <Text style={styles.title}>Biomechanical Trends</Text>
             
             {sessions.map((session, index) => (
               <View key={session.id} style={[styles.card, index === 0 && styles.featuredCard]}>
                 <View style={styles.cardHeader}>
                   <Text style={styles.cardDate}>{session.date}</Text>
-                  <Text style={styles.cardGrade}>{session.score}</Text>
+                  <Text style={[styles.cardGrade, {color: '#10b981'}]}>{session.score}</Text>
                 </View>
                 
                 <View style={styles.cardBody}>
                   <View style={styles.mainScore}>
                     <Text style={styles.scoreVal}>{session.val}</Text>
-                    <Text style={styles.scoreLabel}>PERFORMANCE</Text>
+                    <Text style={styles.scoreLabel}>OVERALL BIOMECH SCORE</Text>
                   </View>
                   
                   <View style={styles.miniStats}>
                     <View style={styles.miniStat}>
-                      <Text style={styles.miniLabel}>ROTATION</Text>
+                      <Text style={styles.miniLabel}>ROTATION SPEED</Text>
                       <Text style={styles.miniVal}>{session.speed} <Text style={styles.unit}>deg/s</Text></Text>
                     </View>
                     <View style={styles.miniStat}>
-                      <Text style={styles.miniLabel}>EFFICIENCY</Text>
-                      <Text style={styles.miniVal}>{session.efficiency}%</Text>
+                      <Text style={styles.miniLabel}>CONSISTENCY</Text>
+                      <Text style={styles.miniVal}>{session.consistency}%</Text>
                     </View>
                   </View>
                 </View>

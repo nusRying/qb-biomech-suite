@@ -53,3 +53,14 @@ qb_biomech.egg-info
 final_output
 elite_demo_output
 test_results_phase8
+mobile/
+.next/
+dashboard/.next/
+**/.next/
+**/node_modules/
+.expo/
+*.mp4
+*.MOV
+*.avi
+logs/
+data/

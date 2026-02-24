@@ -164,6 +164,7 @@ class PipelineResult:
     performance: Optional[PerformanceLog] = None
     calibration_info: Optional[Dict] = None
     camera_profile: Optional[CameraProfile] = None
+    coach_report: Optional[Dict] = None
 
 
 # ---------------------------------------------------------------------------

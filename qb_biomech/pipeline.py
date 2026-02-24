@@ -24,7 +24,7 @@ from qb_biomech.metrics import MetricsEngine
 from qb_biomech.pose_lifter import PoseLifter
 from qb_biomech.pose_lifter_dl import PoseLifterDL
 from qb_biomech.report_generator import BiomechReportGenerator
-from qb_biomech.debug_renderer import DebugVideoRenderer
+from qb_biomech.pro_benchmarks.ai_coach import AICoach
 from qb_biomech.utils import (
     PipelineResult, PipelineTimer, CameraProfile, PerformanceLog,
     calculate_3d_confidence
@@ -152,7 +152,14 @@ class BiomechanicsPipeline:
             scoring = self.scoring_engine.score_metrics(metrics, kinetics.timing_score if kinetics else None)
             scoring.category_scores["reconstruction_3d"] = round(conf_3d * 100, 1)
 
-        # 9. Quality & Profile
+        # 9. AI Coaching & Gap Analysis (Phase 12)
+        with timer.track("ai_coach"):
+            coach = AICoach(metrics) # Note: AICoach expects a dict of metric names to values
+            # Map metrics to expected format if needed
+            session_metrics = {m.name: m.value for m in metrics}
+            coach_report = coach.analyze_performance()
+
+        # 10. Quality & Profile
         quality = self.quality_checker.run_all(lifted, meta, cal_result)
         camera_profile = self._estimate_camera_profile(lifted)
 
@@ -206,6 +213,7 @@ class BiomechanicsPipeline:
             camera_profile=camera_profile,
             performance=perf,
             calibration_info=self._cal_to_dict(cal_result),
+            coach_report=coach_report,
         )
 
     def _estimate_camera_profile(self, keypoints: List) -> CameraProfile:

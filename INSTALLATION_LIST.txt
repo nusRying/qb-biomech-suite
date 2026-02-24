@@ -1,0 +1,73 @@
+# ThrowSense Elite: Unified Installation List
+
+This document lists all the components that need to be installed to run the ThrowSense Elite ecosystem.
+
+## 1. System Requirements
+- Node.js (v18 or newer)
+- Python (3.10 or newer)
+- Conda (Miniconda or Anaconda)
+- Git
+
+## 2. Global Mobile CLI (Required for APK Build)
+Run this command in any terminal:
+```powershell
+npm install -g eas-cli
+```
+*Note: You can skip the global install and use `npx eas` instead.*
+
+## 2.1 Android SDK (Build Type Dependent)
+- **Cloud Build (EAS)**: ❌ **NOT REQUIRED**. Expo handles this on their servers.
+- **Local Build**: ✅ **REQUIRED**. Includes Android Studio, SDK Platform-Tools, and Emulator.
+
+## 3. Python Backend Setup
+Create your environment and install dependencies:
+```powershell
+conda create -n pose_est python=3.10
+conda activate pose_est
+pip install -r requirements.txt
+```
+*Core Python Packages:*
+- mediapipe
+- opencv-python
+- tensorflow
+- numpy
+- scipy
+- fastapi
+- uvicorn
+- celery
+- redis
+
+## 4. Next.js Dashboard Setup
+Navigate to the dashboard folder and install:
+```powershell
+cd qb_biomech/dashboard
+npm install
+```
+*Core Node Packages:*
+- next
+- react
+- recharts
+- framer-motion
+- tailwindcss
+
+## 5. Mobile App Setup
+Navigate to the mobile folder and install:
+```powershell
+cd qb_biomech/mobile
+npm install
+```
+*Core Mobile Packages:*
+- expo
+- expo-router
+- expo-camera
+- expo-media-library
+- react-native
+- lucide-react-native
+
+---
+
+## 🚀 Quick Fix for 'eas' Command Not Found
+If you get an error when running `eas build`, remember to use `npx` if you didn't install it globally:
+```powershell
+npx eas build -p android --profile preview
+```
